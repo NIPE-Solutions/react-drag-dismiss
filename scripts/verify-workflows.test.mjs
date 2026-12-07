@@ -18,6 +18,7 @@ import { parse } from 'yaml'
 
 const execFileAsync = promisify(execFile)
 const repositoryRoot = path.resolve(import.meta.dirname, '..')
+const ciRunner = "${{ vars.NIPE_OSS_CI_RUNNER || 'ubuntu-24.04' }}"
 const releaseTarball = 'nipe-solutions-react-drag-dismiss-1.0.2.tgz'
 
 test('CI enforces the deterministic quality and browser matrix', async () => {
@@ -241,7 +242,7 @@ function validateCiWorkflow(workflow) {
   assert.deepEqual(Object.keys(workflow.jobs).sort(), ['browser', 'quality'])
 
   const quality = workflow.jobs.quality
-  assert.equal(quality['runs-on'], 'ubuntu-24.04')
+  assert.equal(quality['runs-on'], ciRunner)
   assert.ok(quality['timeout-minutes'] > 0)
   assert.ok(quality['timeout-minutes'] <= 30)
   assertActionMajor(quality, 'actions/checkout')
@@ -250,7 +251,7 @@ function validateCiWorkflow(workflow) {
   assert.deepEqual(runCommands(quality), ['npm ci', 'npm run check'])
 
   const browser = workflow.jobs.browser
-  assert.equal(browser['runs-on'], 'ubuntu-24.04')
+  assert.equal(browser['runs-on'], ciRunner)
   assert.ok(browser['timeout-minutes'] > 0)
   assert.ok(browser['timeout-minutes'] <= 30)
   assert.equal(browser.strategy?.['fail-fast'], false)

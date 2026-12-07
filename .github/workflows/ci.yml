@@ -18,7 +18,7 @@ jobs:
       fail-fast: false
       matrix:
         node: [24, 26]
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.NIPE_OSS_CI_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
       - name: Check out repository
@@ -35,7 +35,7 @@ jobs:
         run: npm run check
 
   browser:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ vars.NIPE_OSS_CI_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 30
     strategy:
       fail-fast: false

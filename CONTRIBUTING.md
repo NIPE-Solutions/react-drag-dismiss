@@ -1,6 +1,6 @@
 # Contributing
 
-Use Node 24 and npm 11. Create a focused branch, add regression coverage for behavior changes, and run:
+Use Node 24 or 26 and npm 11. Create a focused branch, add regression coverage for behavior changes, and run:
 
 ```bash
 npm ci

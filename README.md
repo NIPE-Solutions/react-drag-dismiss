@@ -117,7 +117,7 @@ scroll coexistence and browser-edge gestures on your target devices using the
 
 ## Contributing
 
-Requires Node 24 and npm 11.
+Requires Node 24 or 26 and npm 11.
 
 ```bash
 npm install

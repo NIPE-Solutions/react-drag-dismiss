@@ -18,7 +18,8 @@ import { parse } from 'yaml'
 
 const execFileAsync = promisify(execFile)
 const repositoryRoot = path.resolve(import.meta.dirname, '..')
-const releaseTarball = 'nipe-solutions-react-drag-dismiss-1.0.1.tgz'
+const ciRunner = "${{ vars.NIPE_OSS_CI_RUNNER || 'ubuntu-24.04' }}"
+const releaseTarball = 'nipe-solutions-react-drag-dismiss-1.0.2.tgz'
 
 test('CI enforces the deterministic quality and browser matrix', async () => {
   validateCiWorkflow(await readWorkflow('.github/workflows/ci.yml'))
@@ -218,10 +219,10 @@ function assertActionMajor(job, action, major = 7) {
   assert.equal(findAction(job, action).uses, `${action}@v${major}`)
 }
 
-function assertNodeSetup(job, { registry = false } = {}) {
+function assertNodeSetup(job, { registry = false, nodeVersion = '24' } = {}) {
   assertActionMajor(job, 'actions/setup-node')
   const setup = findAction(job, 'actions/setup-node')
-  assert.equal(String(setup.with?.['node-version']), '24')
+  assert.equal(String(setup.with?.['node-version']), nodeVersion)
   if (registry) {
     assert.equal(setup.with?.['registry-url'], 'https://registry.npmjs.org')
     assert.equal(setup.with?.cache, undefined)
@@ -241,15 +242,16 @@ function validateCiWorkflow(workflow) {
   assert.deepEqual(Object.keys(workflow.jobs).sort(), ['browser', 'quality'])
 
   const quality = workflow.jobs.quality
-  assert.equal(quality['runs-on'], 'ubuntu-24.04')
+  assert.equal(quality['runs-on'], ciRunner)
   assert.ok(quality['timeout-minutes'] > 0)
   assert.ok(quality['timeout-minutes'] <= 30)
   assertActionMajor(quality, 'actions/checkout')
-  assertNodeSetup(quality)
+  assert.deepEqual(quality.strategy.matrix.node, [24, 26])
+  assertNodeSetup(quality, { nodeVersion: '${{ matrix.node }}' })
   assert.deepEqual(runCommands(quality), ['npm ci', 'npm run check'])
 
   const browser = workflow.jobs.browser
-  assert.equal(browser['runs-on'], 'ubuntu-24.04')
+  assert.equal(browser['runs-on'], ciRunner)
   assert.ok(browser['timeout-minutes'] > 0)
   assert.ok(browser['timeout-minutes'] <= 30)
   assert.equal(browser.strategy?.['fail-fast'], false)

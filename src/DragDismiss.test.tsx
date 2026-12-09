@@ -293,7 +293,7 @@ describe('DragDismiss', () => {
     const { getByTestId } = render(
       <DragDismiss
         data-testid="root"
-        style={{ transform: 'scale(.9) rotate(2deg)' }}
+        style={{ transform: 'scale(0.9) rotate(2deg)' }}
       >
         Item
       </DragDismiss>,
@@ -310,8 +310,8 @@ describe('DragDismiss', () => {
       clientY: 0,
       pointerType: 'touch',
     })
-    expect(root.style.transform).toBe('scale(.9) rotate(2deg)')
-    expect(root.style.translate).toBe('40px 0px')
+    expect(root.style.transform).toBe('scale(0.9) rotate(2deg)')
+    expect(root.style.translate).toMatch(/^40px(?: 0px)?$/)
   })
 
   test.each(['input', 'textarea', 'select', 'contenteditable'])(
